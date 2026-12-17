@@ -1,0 +1,23 @@
+# Build output
+target/
+node_modules/
+dist/
+.angular/
+
+# Secrets - never upload
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# Editor and system files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+*.log
+.DS_Store
+Thumbs.db
