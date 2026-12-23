@@ -1,4 +1,4 @@
-# Day 01 - Spring REST API Fundamentals
+# Lab 01 - Spring REST API Fundamentals
 
 ## Aim
 
@@ -11,7 +11,7 @@ Java 17 (JDK 17 or newer), Spring Boot 3.4.4, Maven, Postman
 ## Project structure
 
 ```
-Day-01-Spring-REST/
+Lab-01-Spring-REST/
 ├── pom.xml
 ├── postman/Student-API.postman_collection.json
 ├── screenshots/
@@ -88,4 +88,4 @@ GET /students/3 after deleting - `404 Not Found`
 
 ## Note
 
-Data is stored in memory, so new students are lost when the application stops. MySQL is added on Day 02.
+Data is stored in memory, so new students are lost when the application stops. MySQL is added on Lab 02.
