@@ -1,0 +1,28 @@
+digraph G {
+  rankdir=TB; nodesep=0.6; ranksep=0.7; fontname="Helvetica";
+  node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+  label="University Placement Management System - Architecture"; labelloc=t; fontsize=16;
+  user [label="Browser\nStudent / Faculty (Placement Coordinator) / Admin (Placement Officer)", fillcolor="#eef3ff"];
+  fe [label="React 19 + Vite frontend  :5173\nJWT kept in an HttpOnly cookie", fillcolor="#e8f6ff"];
+  gw [label="API Gateway (Spring Cloud Gateway)  :8080\n/api/** -> lb://<service>", fillcolor="#fff4e0"];
+  eu [label="Eureka Server  :8761\nservice registry\n(gateway and all 3 services register here)", fillcolor="#f3f3f3"];
+  { rank=same; ss; cs; as; }
+  ss [label="student-service  :8081\nlogin + JWT, users,\nstudent profiles, verification,\nnotifications", fillcolor="#eaf7ea"];
+  cs [label="company-service  :8082\ncompanies,\nplacement drives", fillcolor="#eaf7ea"];
+  as [label="application-service  :8083\napplications, eligibility check,\nstatus pipeline, placement reports", fillcolor="#eaf7ea"];
+  { rank=same; db1; db2; db3; }
+  db1 [label="MySQL\nplacement_student_db", shape=cylinder, fillcolor="#f0f0ff"];
+  db2 [label="MySQL\nplacement_company_db", shape=cylinder, fillcolor="#f0f0ff"];
+  db3 [label="MySQL\nplacement_application_db", shape=cylinder, fillcolor="#f0f0ff"];
+  k [label="Apache Kafka  :9092\nstudent-registered | student-updated | student-deleted  (student-service -> application-service)\ndrive-published  (company-service -> student-service)\napplication-status-changed  (application-service -> student-service)", shape=box3d, fillcolor="#fdeeee"];
+  user -> fe [label=" HTTP"]; fe -> gw [label=" /api/* (Vite proxy)"];
+  gw -> ss; gw -> cs; gw -> as;
+  gw -> eu [style=dashed, label=" discover", constraint=false];
+  ss -> cs [label="Feign: eligible drives\n(circuit breaker)"];
+  as -> cs [label="Feign: drive rules\n(circuit breaker)"];
+  as -> ss [label="Feign: student profile", constraint=false];
+  ss -> db1; cs -> db2; as -> db3;
+  db1 -> k [style=invis]; db2 -> k [style=invis]; db3 -> k [style=invis];
+  ss -> k [dir=both, color="#aa4444", style=bold, label=" events"]; cs -> k [color="#aa4444", style=bold]; as -> k [dir=both, color="#aa4444", style=bold];
+}
