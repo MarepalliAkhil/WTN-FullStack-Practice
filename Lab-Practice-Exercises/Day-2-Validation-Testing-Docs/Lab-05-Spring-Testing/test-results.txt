@@ -1,0 +1,23 @@
+  PASSED  DELETE /students/1 returns 204
+  PASSED  DELETE /students/99 returns 404
+  PASSED  POST /students with valid data returns 201
+  PASSED  GET /students returns 200 and the list as JSON
+  PASSED  POST /students with a used email returns 409
+  PASSED  GET /students/99 returns 404 with the error JSON
+  PASSED  PATCH /students/1/marks?value=120 returns 400 from InvalidMarksException
+  PASSED  GET /students/1 returns 200 and the student
+  PASSED  POST /students with invalid data returns 400 with every field error, and the service is not called
+  PASSED  GET /students/abc returns 400 for a non-number id
+  PASSED  getStudentById throws StudentNotFoundException for an unknown id
+  PASSED  updateMarks rejects 120 with InvalidMarksException before touching the database
+  PASSED  addStudent saves a new student and returns it with an id
+  PASSED  getStudentById returns the student when it exists
+  PASSED  updateMarks saves valid marks
+  PASSED  addStudent throws DuplicateStudentException when the email is used
+  PASSED  deleteStudent of an unknown id throws and never calls deleteById
+  PASSED  getAllStudents returns every student from the repository
+  PASSED  updateStudent throws StudentNotFoundException and saves nothing
+  PASSED  deleteStudent deletes an existing student
+[        20 tests found           ]
+[        20 tests successful      ]
+[         0 tests failed          ]
