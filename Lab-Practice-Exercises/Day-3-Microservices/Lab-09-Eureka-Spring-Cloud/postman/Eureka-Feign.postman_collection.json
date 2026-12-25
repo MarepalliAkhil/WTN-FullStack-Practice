@@ -1,0 +1,328 @@
+{
+  "info": {
+    "name": "Eureka and OpenFeign - Day 09",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 Eureka: registered applications",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const apps = pm.response.json().applications.application.map(a => a.name);",
+              "pm.test('student, course and marks services registered', function () {",
+              "    pm.expect(apps).to.include.members(['STUDENT-SERVICE', 'COURSE-SERVICE', 'MARKS-SERVICE']);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{eurekaUrl}}/eureka/apps"
+      }
+    },
+    {
+      "name": "2 Report card (Marks -> Student + Course via Feign)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const r = pm.response.json();",
+              "pm.test('student name came from Student Service', function () { pm.expect(r.studentName).to.eql('Ravi Kumar'); });",
+              "pm.test('course names came from Course Service', function () { pm.expect(r.courses.map(c => c.courseName)).to.eql(['Java', 'DBMS']); });",
+              "pm.test('average 81.5, Pass', function () { pm.expect(r.average).to.eql(81.5); pm.expect(r.result).to.eql('Pass'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{marksUrl}}/marks/report/1"
+      }
+    },
+    {
+      "name": "3 LoadBalancer call A",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.collectionVariables.set('firstPort', pm.response.json().port);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{marksUrl}}/marks/course-service-instance"
+      }
+    },
+    {
+      "name": "4 LoadBalancer call B (other instance)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('round robin: a different Course Service instance answered', function () {",
+              "    pm.expect(pm.response.json().port).to.not.eql(pm.collectionVariables.get('firstPort'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{marksUrl}}/marks/course-service-instance"
+      }
+    },
+    {
+      "name": "5 Add marks (student and course checked via Feign)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.collectionVariables.set('marksId', pm.response.json().marksId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{marksUrl}}/marks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": 3,\n  \"courseId\": 1,\n  \"score\": 72\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "6 Marks for a student that does not exist",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('message from Student Service check', function () { pm.expect(pm.response.json().message).to.eql('Student 99 does not exist in Student Service'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{marksUrl}}/marks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": 99,\n  \"courseId\": 1,\n  \"score\": 50\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7 Marks for a course that does not exist",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('message from Course Service check', function () { pm.expect(pm.response.json().message).to.eql('Course 99 does not exist in Course Service'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{marksUrl}}/marks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": 1,\n  \"courseId\": 99,\n  \"score\": 50\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "8 Report card of student 3",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Kiran has Java 72', function () { const r = pm.response.json(); pm.expect(r.studentName).to.eql('Kiran Rao'); pm.expect(r.courses[0].score).to.eql(72); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{marksUrl}}/marks/report/3"
+      }
+    },
+    {
+      "name": "9 Delete the marks",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 204', function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{marksUrl}}/marks/{{marksId}}"
+      }
+    },
+    {
+      "name": "10 Student Service directly",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{studentUrl}}/students"
+      }
+    },
+    {
+      "name": "11 Course Service directly",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{courseUrl}}/courses"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "eurekaUrl",
+      "value": "http://localhost:8761"
+    },
+    {
+      "key": "studentUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "courseUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "marksUrl",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "firstPort",
+      "value": ""
+    },
+    {
+      "key": "marksId",
+      "value": "4"
+    }
+  ]
+}

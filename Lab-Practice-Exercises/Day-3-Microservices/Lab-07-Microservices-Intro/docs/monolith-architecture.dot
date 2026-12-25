@@ -1,0 +1,17 @@
+digraph monolith {
+  rankdir=TB; fontname="Arial"; node [fontname="Arial", shape=box, style="rounded,filled", fillcolor="#eef2fa", color="#1f3b73"]; edge [fontname="Arial", color="#1f3b73"];
+  label="Monolithic Student Management Application (one jar, one process, port 8080)"; labelloc=t; fontsize=18;
+  client [label="Clients\n(Postman, React, Angular)", fillcolor="#fff6d6"];
+  subgraph cluster_app {
+    label="student-monolith.jar  (single Spring Boot application)"; style="rounded"; color="#1f3b73"; fontsize=14;
+    controllers [label="REST Controllers\n/students  /courses  /marks  /departments"];
+    subgraph cluster_modules { label="Modules = Java packages, called directly"; style="dashed"; fontsize=12;
+      student [label="Student module\nStudentService"]; course [label="Course module\nCourseService"];
+      marks [label="Marks module\nMarksService"]; dept [label="Department module\nDepartmentService"]; }
+    common [label="Shared: GlobalExceptionHandler, SampleDataLoader, JPA config"];
+    controllers -> student; controllers -> course; controllers -> marks; controllers -> dept;
+  }
+  db [label="MySQL: monolithdb\n(ONE database)\ndepartments · students · courses · marks", shape=cylinder, fillcolor="#e3f5e8"];
+  client -> controllers [label=" HTTP / JSON"];
+  student -> db; course -> db; marks -> db; dept -> db;
+}

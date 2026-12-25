@@ -1,0 +1,13 @@
+digraph ms {
+  rankdir=TB; fontname="Arial"; node [fontname="Arial", shape=box, style="rounded,filled", fillcolor="#eef2fa", color="#1f3b73"]; edge [fontname="Arial", color="#1f3b73"];
+  label="The same system as microservices (Day 08 onwards)"; labelloc=t; fontsize=18;
+  client [label="Clients", fillcolor="#fff6d6"];
+  gw [label="API Gateway :8080\n(Day 10)", fillcolor="#fde7d9"];
+  eureka [label="Eureka Server :8761\n(Day 09)", fillcolor="#fde7d9"];
+  s [label="Student Service :8081"]; c [label="Course Service :8082"]; m [label="Marks Service :8083"];
+  sdb [label="student_service_db", shape=cylinder, fillcolor="#e3f5e8"]; cdb [label="course_service_db", shape=cylinder, fillcolor="#e3f5e8"]; mdb [label="marks_service_db", shape=cylinder, fillcolor="#e3f5e8"];
+  client -> gw; gw -> s; gw -> c; gw -> m;
+  m -> s [label=" REST call\n (not a Java call)", style=dashed]; m -> c [label=" REST call", style=dashed];
+  s -> sdb; c -> cdb; m -> mdb;
+  s -> eureka [style=dotted, arrowhead=none]; c -> eureka [style=dotted, arrowhead=none]; m -> eureka [style=dotted, arrowhead=none]; gw -> eureka [style=dotted, arrowhead=none];
+}

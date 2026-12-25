@@ -1,9 +1,10 @@
 # Apache Kafka for the University Placement Management System
-# (official apache/kafka image: one broker in KRaft mode, no ZooKeeper, listening on localhost:9092)
-#   docker compose up -d      start Kafka
+#   docker compose up -d      start it
 #   docker compose ps         check that it is running
 #   docker compose down       stop it
+# Official apache/kafka image, one broker in KRaft mode (no ZooKeeper), localhost:9092.
 # The services create their topics at start-up (3 partitions each).
+# E-mails do not need Docker: they are sent through Gmail (see README.md, "E-mails").
 services:
   kafka:
     image: apache/kafka:3.9.0

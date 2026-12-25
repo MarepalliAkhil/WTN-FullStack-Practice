@@ -1,0 +1,9 @@
+digraph deps {
+  rankdir=LR; fontname="Arial"; node [fontname="Arial", shape=box, style="rounded,filled", fillcolor="#eef2fa", color="#1f3b73"]; edge [fontname="Arial", color="#b3261e", penwidth=1.6];
+  label="Module dependencies (arrow = 'uses')"; labelloc=t; fontsize=16;
+  marks [label="Marks"]; student [label="Student"]; course [label="Course"]; dept [label="Department"];
+  marks -> student [label=" MarksService calls\n StudentService.getById()"];
+  marks -> course [label=" MarksService calls\n CourseService.getById()"];
+  student -> dept [label=" StudentService calls DepartmentService.getById()\n + students.department_id foreign key"];
+  course -> dept [label=" CourseService calls DepartmentService.getById()\n + courses.department_id foreign key"];
+}
