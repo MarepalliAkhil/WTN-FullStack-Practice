@@ -40,4 +40,9 @@ public interface StudentRepository extends JpaRepository<Student, Integer> {
             order by s.rollNumber""")
     List<Student> forMail(@Param("status") VerificationStatus status, @Param("allBranches") boolean allBranches,
                           @Param("branches") Collection<Branch> branches, @Param("year") Integer year);
+
+    // demo students (the large demo data uses @example.com addresses) that have no login yet
+    @Query("select s from Student s where lower(s.email) like '%@example.com' "
+            + "and not exists (select u from AppUser u where u.studentId = s.studentId) order by s.studentId")
+    List<Student> demoStudentsWithoutLogin();
 }

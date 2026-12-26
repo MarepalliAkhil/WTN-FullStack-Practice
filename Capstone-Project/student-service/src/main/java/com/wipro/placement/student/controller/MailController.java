@@ -6,6 +6,7 @@ import com.wipro.placement.student.dto.MailPreview;
 import com.wipro.placement.student.dto.MailRequest;
 import com.wipro.placement.student.dto.MailSendResult;
 import com.wipro.placement.student.dto.MailStatusView;
+import com.wipro.placement.student.dto.MailTestResult;
 import com.wipro.placement.student.security.AuthUser;
 import com.wipro.placement.student.service.AdminMailService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -51,6 +52,12 @@ public class MailController {
     public ResponseEntity<MailSendResult> send(@Valid @RequestBody MailRequest request,
                                                @AuthenticationPrincipal AuthUser admin) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.send(request, admin));
+    }
+
+    @Operation(summary = "Send one test e-mail now (to the admin, or to ?to=) and get Gmail's answer")
+    @PostMapping("/test")
+    public MailTestResult test(@RequestParam(required = false) String to, @AuthenticationPrincipal AuthUser admin) {
+        return service.test(to, admin);
     }
 
     @Operation(summary = "The admin's e-mails, newest first, with how many were sent / failed")

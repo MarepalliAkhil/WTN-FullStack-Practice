@@ -1,0 +1,9 @@
+# Exercise 1: start a Kafka broker (KRaft mode, no ZooKeeper) on localhost:9092
+#   docker compose up -d        start
+#   docker compose down         stop
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: kafka
+    ports:
+      - "9092:9092"

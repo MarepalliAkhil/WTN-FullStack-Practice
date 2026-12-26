@@ -1,0 +1,117 @@
+{
+  "info": {
+    "name": "Circuit Breaker - Day 11",
+    "description": "1) Run request 1 with Course Service running (CLOSED).\n2) Stop Course Service, send request 1 three or four times, check request 2 (OPEN).\n3) Wait 10 seconds: request 2 shows HALF_OPEN.\n4) Start Course Service, wait until it is UP in Eureka, send request 1 twice: CLOSED again.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 Courses of student 1 (through the gateway)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "const b = pm.response.json();",
+              "console.log('fromFallback =', b.fromFallback, '| message =', b.message);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gatewayUrl}}/api/students/1/courses"
+      }
+    },
+    {
+      "name": "2 Circuit breaker state",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "console.log('state =', pm.response.json().state);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{studentUrl}}/students/circuit-breaker"
+      }
+    },
+    {
+      "name": "3 Actuator: circuit breakers",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{studentUrl}}/actuator/circuitbreakers"
+      }
+    },
+    {
+      "name": "4 Actuator: circuit breaker events",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{studentUrl}}/actuator/circuitbreakerevents"
+      }
+    },
+    {
+      "name": "5 Actuator: health (shows the breaker state)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{studentUrl}}/actuator/health"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "studentUrl",
+      "value": "http://localhost:8081"
+    }
+  ]
+}

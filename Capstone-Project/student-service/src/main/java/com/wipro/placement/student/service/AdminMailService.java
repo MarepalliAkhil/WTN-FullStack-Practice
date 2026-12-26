@@ -6,6 +6,7 @@ import com.wipro.placement.student.dto.MailPreview;
 import com.wipro.placement.student.dto.MailRequest;
 import com.wipro.placement.student.dto.MailSendResult;
 import com.wipro.placement.student.dto.MailStatusView;
+import com.wipro.placement.student.dto.MailTestResult;
 import com.wipro.placement.student.entity.AppUser;
 import com.wipro.placement.student.entity.Branch;
 import com.wipro.placement.student.entity.MailCampaign;
@@ -117,6 +118,22 @@ public class AdminMailService {
                         + ". The results appear below in a few seconds."
                 : "Saved, but NOT sent: " + mailService.settings().offReason();
         return new MailSendResult(campaign.getCampaignId(), people.size(), notified, on, message);
+    }
+
+    // Sends one e-mail at once and says exactly what happened (Gmail's answer), to find e-mail problems
+    public MailTestResult test(String to, AuthUser admin) {
+        String address = to == null || to.isBlank() ? admin.getEmail() : to.trim();
+        if (!address.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            throw Errors.badRequest("Enter a valid e-mail address");
+        }
+        MailStatus status = mailService.sendNow(address, MailTemplates.test(address, mailService.portalUrl()));
+        String message = switch (status) {
+            case SENT -> "Gmail accepted the test e-mail for " + address + ". Check that inbox (and Spam).";
+            case NOT_SENT -> "Not sent: " + mailService.settings().offReason();
+            case SKIPPED -> address + " is a test address (example.com): it can never receive e-mail.";
+            case FAILED -> "Gmail did not accept it: " + mailService.lastError(address);
+        };
+        return new MailTestResult(address, status, message);
     }
 
     public List<MailCampaignView> campaigns() {

@@ -1,0 +1,10 @@
+=== Student Service (producer) log
+INFO 8215 --- [student-service] [vice-producer-1] c.w.s.event.StudentEventProducer         : Sent StudentRegisteredEvent for student 4 to student-events partition 1 offset 0
+INFO 8215 --- [student-service] [vice-producer-1] c.w.s.event.StudentEventProducer         : Sent StudentRegisteredEvent for student 5 to student-events partition 0 offset 0
+INFO 8215 --- [student-service] [vice-producer-1] c.w.s.event.StudentEventProducer         : Sent StudentRegisteredEvent for student 6 to student-events partition 1 offset 1
+
+=== Marks Service (consumer) log
+INFO 8492 --- [marks-service] [ntainer#0-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : marks-service: partitions assigned: [student-events-0, student-events-1, student-events-2]
+INFO 8492 --- [marks-service] [ntainer#0-0-C-1] c.w.m.event.StudentEventConsumer         : Received StudentRegisteredEvent: id=4, name=Anil Reddy, department=IT
+INFO 8492 --- [marks-service] [ntainer#0-0-C-1] c.w.m.event.StudentEventConsumer         : Received StudentRegisteredEvent: id=5, name=Bhavya Sri, department=CSE
+INFO 8492 --- [marks-service] [ntainer#0-0-C-1] c.w.m.event.StudentEventConsumer         : Received StudentRegisteredEvent: id=6, name=Kafka Student 73, department=IT

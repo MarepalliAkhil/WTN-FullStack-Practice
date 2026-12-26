@@ -72,7 +72,7 @@ class AdminMailServiceTest {
     @BeforeEach
     void gmailIsOn() {
         when(mailService.settings()).thenReturn(new MailSettings(true, "smtp.gmail.com", true, "app-password",
-                ADMIN.getEmail(), "University Placement Cell", "http://localhost:5173", 3));
+                ADMIN.getEmail(), "University Placement Cell", "http://localhost:5173", 3, true));
         when(mailService.portalUrl()).thenReturn("http://localhost:5173");
         when(campaignRepository.save(any(MailCampaign.class))).thenAnswer(i -> {
             MailCampaign c = i.getArgument(0);
@@ -154,5 +154,19 @@ class AdminMailServiceTest {
         assertThrows(ResponseStatusException.class,
                 () -> service.send(request(Audience.STUDENTS, null, null, null, false), ADMIN));
         verify(campaignRepository, never()).save(any());
+    }
+
+    @Test
+    void testEmail_toTheAdmin_reportsGmailsAnswer() {
+        when(mailService.sendNow(eq(ADMIN.getEmail()), any(MailTemplates.Mail.class)))
+                .thenReturn(com.wipro.placement.student.entity.MailStatus.SENT);
+        assertTrue(service.test(null, ADMIN).message().startsWith("Gmail accepted the test e-mail for akhimarepalli666@gmail.com"));
+
+        when(mailService.sendNow(eq("x@gmail.com"), any(MailTemplates.Mail.class)))
+                .thenReturn(com.wipro.placement.student.entity.MailStatus.FAILED);
+        when(mailService.lastError("x@gmail.com")).thenReturn("Gmail refused the sign-in: MAIL_PASSWORD must be a valid Google app password.");
+        assertTrue(service.test(" x@gmail.com ", ADMIN).message().contains("MAIL_PASSWORD must be a valid Google app password"));
+
+        assertThrows(ResponseStatusException.class, () -> service.test("not-an-email", ADMIN));
     }
 }

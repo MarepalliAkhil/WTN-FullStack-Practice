@@ -28,6 +28,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -76,10 +77,57 @@ class AuthServiceTest {
                 .thenReturn(Optional.of(new AppUser("ravi@university.edu", HASH, Role.STUDENT, 1)));
         when(passwordEncoder.matches("Secret123", HASH)).thenReturn(true);
 
+        when(mailService.signInAlerts()).thenReturn(true);
+        Student ravi = new Student();
+        ravi.setFullName("Ravi Kumar");
+        when(studentRepository.findById(1)).thenReturn(Optional.of(ravi));
+        ArgumentCaptor<MailTemplates.Mail> mail = ArgumentCaptor.forClass(MailTemplates.Mail.class);
+
         AuthUser user = authService.login(new LoginRequest("ravi@university.edu", "Secret123"));
 
         assertEquals(Role.STUDENT, user.getRole());
         assertEquals(1, user.getStudentId());
+        // the sign-in alert e-mail
+        verify(mailService).send(eq("ravi@university.edu"), mail.capture());
+        assertEquals("New sign-in to your placement portal account", mail.getValue().subject());
+        assertTrue(mail.getValue().text().contains("Dear Ravi Kumar"));
+    }
+
+    @Test
+    void register_tellsEveryRecruiterAndAdmin_byEmail() {
+        when(studentService.register(any(Student.class))).thenAnswer(i -> {
+            Student s = i.getArgument(0);
+            s.setStudentId(8);
+            return s;
+        });
+        when(passwordEncoder.encode("Secret123")).thenReturn(HASH);
+        when(userRepository.save(any(AppUser.class))).thenAnswer(i -> i.getArgument(0));
+        when(userRepository.findByRoleInOrderByEmailAsc(any())).thenReturn(List.of(
+                new AppUser("recruiter@gmail.com", HASH, Role.FACULTY, null),
+                new AppUser("akhimarepalli666@gmail.com", HASH, Role.ADMIN, null)));
+        ArgumentCaptor<MailTemplates.Mail> mail = ArgumentCaptor.forClass(MailTemplates.Mail.class);
+
+        authService.register(registration("ravi@gmail.com", "2300032442"));
+
+        verify(mailService).send(eq("recruiter@gmail.com"), mail.capture());
+        verify(mailService).send(eq("akhimarepalli666@gmail.com"), any(MailTemplates.Mail.class));
+        assertTrue(mail.getValue().subject().startsWith("New registration: "));
+        assertTrue(mail.getValue().text().contains("waiting for verification"));
+    }
+
+    @Test
+    void changePassword_sendsASecurityEmail() {
+        AppUser user = new AppUser("faculty@university.edu", HASH, Role.FACULTY, null);
+        when(userRepository.findByEmailIgnoreCase("faculty@university.edu")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("Old12345", HASH)).thenReturn(true);
+        when(passwordEncoder.encode("New12345")).thenReturn("$2a$new");
+        ArgumentCaptor<MailTemplates.Mail> mail = ArgumentCaptor.forClass(MailTemplates.Mail.class);
+
+        authService.changePassword(new AuthUser("faculty@university.edu", Role.FACULTY, null),
+                new ChangePasswordRequest("Old12345", "New12345"));
+
+        verify(mailService).send(eq("faculty@university.edu"), mail.capture());
+        assertEquals("Your password was changed", mail.getValue().subject());
     }
 
     @Test

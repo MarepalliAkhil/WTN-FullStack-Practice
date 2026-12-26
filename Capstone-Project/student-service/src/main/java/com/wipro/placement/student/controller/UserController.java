@@ -2,6 +2,8 @@ package com.wipro.placement.student.controller;
 
 import com.wipro.placement.student.dto.CreateUserRequest;
 import com.wipro.placement.student.dto.UserView;
+import com.wipro.placement.student.dto.DemoLoginResult;
+import com.wipro.placement.student.service.DemoLoginService;
 import com.wipro.placement.student.security.AuthUser;
 import com.wipro.placement.student.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,9 +28,17 @@ import java.util.List;
 public class UserController {
 
     private final AuthService authService;
+    private final DemoLoginService demoLoginService;
 
-    public UserController(AuthService authService) {
+    public UserController(AuthService authService, DemoLoginService demoLoginService) {
         this.authService = authService;
+        this.demoLoginService = demoLoginService;
+    }
+
+    @Operation(summary = "Create logins for the demo students and recruiters (@example.com) with DEMO_PASSWORD")
+    @PostMapping("/demo-logins")
+    public DemoLoginResult demoLogins() {
+        return demoLoginService.createLogins();
     }
 
     @Operation(summary = "All login accounts (never the password hash)")

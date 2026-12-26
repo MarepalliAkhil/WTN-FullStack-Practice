@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -54,6 +55,10 @@ public class AuthService {
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, BAD_LOGIN);
         }
+        if (mailService.signInAlerts()) {
+            mailService.send(user.getEmail(), MailTemplates.signIn(displayName(user), roleName(user.getRole()),
+                    LocalDateTime.now(), mailService.portalUrl()));
+        }
         return new AuthUser(user.getEmail(), user.getRole(), user.getStudentId());
     }
 
@@ -83,6 +88,11 @@ public class AuthService {
         Student saved = studentService.register(s);
         AppUser user = userRepository.save(new AppUser(email, passwordEncoder.encode(r.password()),
                 Role.STUDENT, saved.getStudentId()));
+        // every FACULTY / RECRUITER and ADMIN hears about the new student to verify (after the commit)
+        for (AppUser staff : userRepository.findByRoleInOrderByEmailAsc(List.of(Role.FACULTY, Role.ADMIN))) {
+            mailService.send(staff.getEmail(), MailTemplates.newRegistration(staff.getEmail(), saved.getFullName(),
+                    saved.getRollNumber(), saved.getBranch().name(), saved.getGraduationYear(), mailService.portalUrl()));
+        }
         return view(user);
     }
 
@@ -111,6 +121,8 @@ public class AuthService {
         }
         user.setPasswordHash(passwordEncoder.encode(r.newPassword()));
         userRepository.save(user);
+        mailService.send(user.getEmail(), MailTemplates.passwordChanged(displayName(user), LocalDateTime.now(),
+                mailService.portalUrl()));
     }
 
     public List<UserView> allUsers() {
@@ -131,6 +143,21 @@ public class AuthService {
             throw Errors.badRequest("This is a student's login: delete the student instead");
         }
         userRepository.delete(user);
+    }
+
+    private String displayName(AppUser user) {
+        if (user.getStudentId() != null) {
+            return studentRepository.findById(user.getStudentId()).map(Student::getFullName).orElse(user.getEmail());
+        }
+        return user.getEmail();
+    }
+
+    private static String roleName(Role role) {
+        return switch (role) {
+            case STUDENT -> "a student";
+            case FACULTY -> "a faculty / recruiter";
+            case ADMIN -> "an admin";
+        };
     }
 
     private UserView view(AppUser user) {

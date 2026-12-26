@@ -3,6 +3,7 @@ package com.wipro.placement.student.mail;
 import org.springframework.web.util.HtmlUtils;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,37 @@ public final class MailTemplates {
                 "Your placement profile has been created.",
                 "Next step: upload your resume(s) in the portal. The placement cell will verify your profile; "
                         + "after that you can apply to the drives you are eligible for."), portalUrl);
+    }
+
+    // to every FACULTY / RECRUITER and ADMIN: a new student is waiting for verification
+    public static Mail newRegistration(String staffEmail, String studentName, String rollNumber, String branch,
+                                       Integer year, String portalUrl) {
+        return build("New registration: " + studentName + " (" + rollNumber + ")", staffEmail, List.of(
+                studentName + " (" + rollNumber + ", " + branch + ", batch " + year + ") registered on the placement portal.",
+                "The profile is waiting for verification: open Students, check the details and verify or reject it."),
+                portalUrl);
+    }
+
+    // security e-mails to any account (student, recruiter or admin)
+    public static Mail signIn(String name, String role, LocalDateTime when, String portalUrl) {
+        return build("New sign-in to your placement portal account", name, List.of(
+                "You signed in to the University Placement Portal as " + role + " on "
+                        + when.format(DateTimeFormatter.ofPattern("d MMM yyyy 'at' HH:mm", Locale.ENGLISH)) + ".",
+                "If this was not you, change your password at once (Settings) and tell the placement cell."), portalUrl);
+    }
+
+    public static Mail passwordChanged(String name, LocalDateTime when, String portalUrl) {
+        return build("Your password was changed", name, List.of(
+                "The password of your placement portal account was changed on "
+                        + when.format(DateTimeFormatter.ofPattern("d MMM yyyy 'at' HH:mm", Locale.ENGLISH)) + ".",
+                "If you did not do this, contact the placement cell at once."), portalUrl);
+    }
+
+    // the admin's "Send a test e-mail" button
+    public static Mail test(String to, String portalUrl) {
+        return build("Test e-mail from the University Placement Portal", to, List.of(
+                "This test e-mail shows that sending works: e-mails from the portal reach this inbox.",
+                "If it is in Spam, mark it as 'Not spam' so the next ones arrive in the inbox."), portalUrl);
     }
 
     public static Mail verification(String name, boolean verified, String remarks, String portalUrl) {

@@ -19,9 +19,9 @@ the e-mails the ADMIN writes, with a log of every e-mail.
 | Package | Classes |
 |---|---|
 | `security` | `JwtService` (create and check tokens, HS256), `JwtAuthFilter` (token from the Bearer header or the HttpOnly cookie), `SecurityConfig` (role rules), `PasswordConfig` (BCrypt), `FeignTokenForwarding` |
-| `service` | `AuthService` (login, registration, staff accounts + their e-mail, password change, the main admin cannot be deleted), `AdminMailService` (the admin's e-mails: groups, preview, send, results), `StudentService` (profile, re-verification of changed verified details, verification, delete), `ResumeService` (PDF check, 2 MB, at most 5, default resume), `NotificationService` (Kafka → notifications and e-mails), `EligibleDrivesService` (Feign + circuit breaker) |
+| `service` | `AuthService` (login, registration, staff accounts + their e-mail, password change, the main admin cannot be deleted), `AdminMailService` (the admin's e-mails: groups, preview, send, results), `StudentService` (profile, re-verification of changed verified details, verification, delete), `ResumeService` (PDF check, 2 MB, at most 5, default resume), `NotificationService` (Kafka → notifications and e-mails), `EligibleDrivesService` (Feign + circuit breaker), `DemoLoginService` (logins for the demo data with `DEMO_PASSWORD`) |
 | `mail` | `MailService` (sends after the commit, in the background; writes every result to `mail_log`; never sends to test addresses such as `@example.com`), `MailSettings` (Gmail settings; OFF without the app password), `MailTemplates` (text + HTML of every e-mail) |
-| `controller` | `AuthController`, `StudentController`, `ResumeController`, `NotificationController`, `UserController`, `MailController` (`/mail/status`, `/preview`, `/send`, `/campaigns`, `/log`: ADMIN only) |
+| `controller` | `AuthController`, `StudentController`, `ResumeController`, `NotificationController`, `UserController` (also `/users/demo-logins`), `MailController` (`/mail/status`, `/test`, `/preview`, `/send`, `/campaigns`, `/log`: ADMIN only) |
 | `config` | `MainAdmin` (the permanent main admin), `AdminAccountCreator` (creates it at start-up from `ADMIN_PASSWORD`) |
 
 Endpoints and roles: [../documentation/04-api-endpoints.md](../documentation/04-api-endpoints.md#student-service-8081).
@@ -30,7 +30,10 @@ Endpoints and roles: [../documentation/04-api-endpoints.md](../documentation/04-
 
 | When | Subject |
 |---|---|
-| Registration | Welcome to the University Placement Portal |
+| Registration | Welcome to the University Placement Portal (the student) and New registration: *name (roll)* (every recruiter and admin, to verify it) |
+| Every sign-in (any role) | New sign-in to your placement portal account (`MAIL_SIGN_IN_ALERTS=false` stops it) |
+| Password change | Your password was changed |
+| ADMIN → E-mails → Send a test e-mail | Test e-mail from the University Placement Portal (sent at once; the page shows Gmail's answer) |
 | Verification | Your placement profile is verified / Your placement profile needs changes |
 | `drive-published` (eligible, verified students) | New drive: *company - role* |
 | `application-status-changed` | Application received / Shortlisted / Next round / Offer / Application update (rejected) / Application withdrawn / Offer accepted / Offer declined |
@@ -54,6 +57,7 @@ Put these in `C:\Users\<you>\wipro-local.properties`, or set them as environment
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_SMTP_AUTH`, `MAIL_STARTTLS` | Optional, default `smtp.gmail.com`, `587`, `true`, `true` |
 | `MAIL_MAX_RECIPIENTS` | Optional, the most people one admin e-mail can go to, default 500 (Gmail's daily limit) |
 | `MAIL_ENABLED` | Optional, `false` switches e-mails off |
+| `DEMO_PASSWORD` | Optional, the password of the demo logins (Admin → Users → Create demo logins, for `database/05-demo-data-large.sql`) |
 | `PORTAL_URL` | Optional, the link in every e-mail, default `http://localhost:5173` |
 
 ## Run and test
@@ -64,4 +68,4 @@ mvnw.cmd spring-boot:run
 mvnw.cmd test
 ```
 
-`mvnw.cmd test` runs 75 tests and needs no database, Eureka, Kafka or mail server.
+`mvnw.cmd test` runs 80 tests and needs no database, Eureka, Kafka or mail server.

@@ -62,6 +62,10 @@ public class MailService {
         return settings;
     }
 
+    public boolean signInAlerts() {
+        return settings.signInAlerts();
+    }
+
     // the address of the portal, used for the button in every mail
     public String portalUrl() {
         return settings.portalUrl();
@@ -88,6 +92,17 @@ public class MailService {
         } else {
             task.run();
         }
+    }
+
+    // Sends at once (not in the background) and says what happened: the admin's "Send a test e-mail" button
+    public MailStatus sendNow(String to, MailTemplates.Mail mail) {
+        return deliver(to.trim(), mail, null, null);
+    }
+
+    // the reason of the last failure for this address (shown after a test e-mail)
+    public String lastError(String to) {
+        return logRepository.findByToAddressIgnoreCaseOrderByMailIdDesc(to.trim(), org.springframework.data.domain.PageRequest.of(0, 1))
+                .stream().findFirst().map(MailLog::getError).orElse(null);
     }
 
     // package-private so the unit test can call it directly

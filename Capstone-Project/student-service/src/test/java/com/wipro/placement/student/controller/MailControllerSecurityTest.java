@@ -46,6 +46,7 @@ class MailControllerSecurityTest {
         mockMvc.perform(post("/mail/send").header("Authorization", TestTokens.faculty())
                 .contentType(MediaType.APPLICATION_JSON).content(MAIL)).andExpect(status().isForbidden());
         mockMvc.perform(get("/mail/log").header("Authorization", TestTokens.faculty())).andExpect(status().isForbidden());
+        mockMvc.perform(post("/mail/test").header("Authorization", TestTokens.student(5))).andExpect(status().isForbidden());
         verify(service, never()).send(any(), any());
     }
 

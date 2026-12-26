@@ -20,6 +20,7 @@ public class MailSettings {
     private final String senderName;
     private final String portalUrl;
     private final int maxRecipients;
+    private final boolean signInAlerts;
 
     public MailSettings(@Value("${app.mail.enabled:true}") boolean enabled,
                         @Value("${spring.mail.host:smtp.gmail.com}") String host,
@@ -28,7 +29,8 @@ public class MailSettings {
                         @Value("${app.mail.from:}") String from,
                         @Value("${app.mail.sender-name:University Placement Cell}") String senderName,
                         @Value("${app.mail.portal-url:http://localhost:5173}") String portalUrl,
-                        @Value("${app.mail.max-recipients:500}") int maxRecipients) {
+                        @Value("${app.mail.max-recipients:500}") int maxRecipients,
+                        @Value("${app.mail.sign-in-alerts:true}") boolean signInAlerts) {
         this.enabled = enabled;
         this.host = host == null ? "" : host.trim();
         this.auth = auth;
@@ -37,6 +39,12 @@ public class MailSettings {
         this.senderName = senderName;
         this.portalUrl = portalUrl;
         this.maxRecipients = maxRecipients;
+        this.signInAlerts = signInAlerts;
+    }
+
+    // an e-mail at every sign-in (MAIL_SIGN_IN_ALERTS=false switches it off)
+    public boolean signInAlerts() {
+        return signInAlerts;
     }
 
     // e-mails really go out only when switched on, with a sender and (for Gmail) the app password

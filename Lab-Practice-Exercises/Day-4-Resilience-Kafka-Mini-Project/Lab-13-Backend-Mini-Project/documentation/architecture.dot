@@ -1,0 +1,23 @@
+digraph arch {
+  rankdir=TB; fontname="Arial"; node [fontname="Arial", shape=box, style="rounded,filled", fillcolor="#eef2fa", color="#1f3b73"]; edge [fontname="Arial", color="#1f3b73", fontsize=11];
+  label="Student Management Microservices - Backend Mini Project"; labelloc=t; fontsize=20;
+  client [label="Clients\nPostman · React · Angular · Swagger UI", fillcolor="#fff6d6"];
+  gw [label="API Gateway  :8080\nSpring Cloud Gateway\n/api/students/**  /api/courses/**  /api/marks/**\n503 when a service is down", fillcolor="#fde7d9"];
+  eureka [label="Eureka Server  :8761\nService registry", fillcolor="#fde7d9"];
+  subgraph cluster_s { label=""; style=invis;
+    s [label="Student Service  :8081\nCRUD · validation · Swagger\nResilience4J circuit breaker\nKafka PRODUCER"];
+    c [label="Course Service  :8082\nCRUD · validation · Swagger"];
+    m [label="Marks Service  :8083\nCRUD · report card · Swagger\nOpenFeign + LoadBalancer\nKafka CONSUMER"]; }
+  kafka [label="Apache Kafka  :9092\ntopic: student-events (3 partitions)", shape=component, fillcolor="#f3e8ff"];
+  sdb [label="MySQL\nstudent_service_db", shape=cylinder, fillcolor="#e3f5e8"];
+  cdb [label="MySQL\ncourse_service_db", shape=cylinder, fillcolor="#e3f5e8"];
+  mdb [label="MySQL\nmarks_service_db\n(marks, marks_sheets)", shape=cylinder, fillcolor="#e3f5e8"];
+  client -> gw [label=" HTTP/JSON"];
+  gw -> s [label=" lb://student-service"]; gw -> c [label=" lb://course-service"]; gw -> m [label=" lb://marks-service"];
+  s -> c [label=" Feign: courses of department\n (circuit breaker + fallback)", style=dashed];
+  m -> s [label=" Feign: student exists?", style=dashed]; m -> c [label=" Feign: course exists?", style=dashed, constraint=false];
+  s -> kafka [label=" StudentRegisteredEvent", color="#7b2cbf", fontcolor="#7b2cbf"];
+  kafka -> m [label=" @KafkaListener", color="#7b2cbf", fontcolor="#7b2cbf"];
+  s -> sdb; c -> cdb; m -> mdb;
+  {s c m gw} -> eureka [style=dotted, arrowhead=none, color="#888888"];
+}

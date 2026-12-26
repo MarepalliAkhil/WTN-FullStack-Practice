@@ -36,7 +36,7 @@ class MailServiceTest {
     // Gmail settings; passwordSet=false means MAIL_PASSWORD (the Google app password) is missing
     private static MailSettings gmail(boolean passwordSet) {
         return new MailSettings(true, "smtp.gmail.com", true, passwordSet ? "app-password-for-test" : "",
-                ADMIN, "University Placement Cell", "http://localhost:5173", 500);
+                ADMIN, "University Placement Cell", "http://localhost:5173", 500, true);
     }
 
     private MailService service(MailSettings settings) {
